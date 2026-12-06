@@ -1,30 +1,24 @@
-
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Plus, Search, UsersRound } from '@lucide/svelte';
+  import { UsersRound, Search } from '@lucide/svelte';
   import EmployeeForm from '#lib/components/employees/EmployeeForm.svelte';
   import EmployeeTable from '#lib/components/employees/EmployeeTable.svelte';
 
-  type Employee = {
-    id: string | number;
-    first_name: string;
-    last_name: string;
-    email: string;
-  };
-
-  type EmployeeInput = Omit<Employee, 'id'>;
-
+type Employee = {
+  id: string | number;
+  first_name: string;
+  last_name: string;
+  email: string;
+};
   const API = 'http://localhost:3001/employees';
 
   let employees = $state<Employee[]>([]);
+  let selectedEmployee = $state<Employee | null>(null);
   let search = $state('');
-  let editing = $state<Employee | null>(null);
-  let showForm = $state(false);
-  let saving = $state(false);
   let loading = $state(true);
   let error = $state('');
 
-  let filtered = $derived(
+  let filteredEmployees = $derived(
     employees.filter(e =>
       `${e.first_name} ${e.last_name} ${e.email}`
         .toLowerCase()
@@ -33,14 +27,13 @@
   );
 
   async function loadEmployees() {
-    loading = true;
-    error = '';
-
     try {
       const response = await fetch(API);
+
       if (!response.ok) throw new Error();
 
       employees = await response.json();
+      error = '';
     } catch {
       error = 'Unable to load employees.';
     } finally {
@@ -48,107 +41,88 @@
     }
   }
 
-  async function saveEmployee(data: EmployeeInput) {
-    saving = true;
-    error = '';
+  async function saveEmployee(data: Partial<Employee>) {
+    const id = selectedEmployee?.id;
 
-    try {
-      const url = editing
-        ? `${API}/${encodeURIComponent(String(editing.id))}`
-        : API;
-
-      const response = await fetch(url, {
-        method: editing ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    const response = await fetch(
+      id ? `${API}/${id}` : API,
+      {
+        method: id ? 'PATCH' : 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify(data)
-      });
+      }
+    );
 
-      if (!response.ok) throw new Error();
-
-      showForm = false;
-      editing = null;
-      await loadEmployees();
-    } catch {
-      error = 'Unable to save employee.';
-    } finally {
-      saving = false;
+    if (!response.ok) {
+      throw new Error('Unable to save employee.');
     }
+
+    selectedEmployee = null;
+    await loadEmployees();
   }
 
-  onMount(() => {
-    void loadEmployees();
-  });
+  function editEmployee(employee: Employee) {
+    selectedEmployee = employee;
+  }
+
+  onMount(loadEmployees);
 </script>
 
 <svelte:head>
-  <title>Employees | HR Connect</title>
+  <title>Employee Management | HR Connect</title>
 </svelte:head>
 
-<main class="min-h-screen bg-[#FFF8F3] p-6 dark:bg-slate-900">
-  <div class="mx-auto max-w-6xl space-y-6">
+<section class="min-h-screen bg-[#FFF8F3] px-6 py-10 dark:bg-slate-900">
+  <div class="mx-auto max-w-6xl">
 
-    <header class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="flex items-center gap-3 text-3xl font-bold dark:text-white">
-          <UsersRound class="text-[#C65D32]" />
-          Employee Management
-        </h1>
-        <p class="mt-2 text-slate-500 dark:text-slate-300">
-          Total Employees: {employees.length}
-        </p>
-      </div>
+    <h1 class="flex items-center gap-3 text-3xl font-bold dark:text-white">
+      <UsersRound class="text-[#C65D32]" />
+      Employee Management
+    </h1>
 
-      <button
-        type="button"
-        onclick={() => {
-          editing = null;
-          showForm = true;
-        }}
-        class="flex items-center gap-2 rounded-xl bg-[#C65D32] px-5 py-3 text-white"
-      >
-        <Plus size={19} />
-        Add Employee
-      </button>
-    </header>
+    <p class="mt-3 text-slate-500 dark:text-slate-300">
+      Manage employee information and records.
+    </p>
 
-    {#if error}
-      <p role="alert" class="rounded-xl bg-red-50 p-4 text-red-700">
-        {error}
-      </p>
-    {/if}
+    <div class="my-8">
+      <EmployeeForm
+  employee={selectedEmployee}
+  onSave={saveEmployee}
+  onCancel={() => selectedEmployee = null}
+/>
+    </div>
 
-    {#if showForm}
-      {#key editing?.id ?? 'new'}
-        <EmployeeForm
-          employee={editing}
-          {saving}
-          onSave={saveEmployee}
-          onCancel={() => (showForm = false)}
-        />
-      {/key}
-    {/if}
+    <div class="relative mb-6 max-w-md">
+      <Search
+        size={18}
+        class="absolute left-3 top-3 text-slate-400"
+      />
 
-    <div class="relative">
-      <Search size={19} class="absolute left-4 top-3 text-slate-400" />
       <input
+        type="search"
         bind:value={search}
         placeholder="Search employees..."
-        aria-label="Search employees"
-        class="w-full rounded-xl border-slate-200 py-3 pl-12 dark:bg-slate-800 dark:text-white"
+        class="w-full rounded-xl border-slate-200 pl-10
+               dark:border-slate-700 dark:bg-slate-800 dark:text-white"
       />
     </div>
 
+    <p class="mb-4 text-sm text-slate-500 dark:text-slate-300">
+      Total Employees: {filteredEmployees.length}
+    </p>
+
     {#if loading}
-      <p class="dark:text-white">Loading employees...</p>
+      <p>Loading employees...</p>
+    {:else if error}
+      <p class="text-red-600">{error}</p>
     {:else}
       <EmployeeTable
-        employees={filtered}
-        onEdit={(employee) => {
-          editing = employee;
-          showForm = true;
-        }}
+        employees={filteredEmployees}
+        onEdit={editEmployee}
       />
     {/if}
 
   </div>
-</main>
+</section>

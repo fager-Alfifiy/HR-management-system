@@ -7,18 +7,69 @@
   let password = $state('');
   let error = $state('');
 
-  function login() {
+  type User = {
+    id: string;
+    employeeId: string;
+    email: string;
+    password?: string;
+    role: string;
+    enabled: boolean;
+  };
+
+  async function login() {
     error = '';
 
-    // iss Demo account 
-    if (email === 'hr@demo.com' && password === 'HRdemo123') {
-      goto('/hr/dashboard');
-    } else {
-      error = 'Invalid demo email or password.';
-    }
+    try {
+      const response = await fetch('http://localhost:3001/users');
+
+      if (!response.ok) throw new Error();
+
+      const users: User[] = await response.json();
+
+      const user = users.find(
+        u => u.email.toLowerCase() === email.trim().toLowerCase()
+          && u.password === password
+      );
+
+      if (!user) {
+        error = 'Invalid email or password.';
+        return;
+      }
+
+      if (!user.enabled) {
+        error = 'Your account is disabled.';
+        return;
+      }
+
+      const role = user.role.toLowerCase();
+
+      const dashboards: Record<string, string> = {
+        employee: '/employee/dashboard',
+        manager: '/manager/dashboard',
+        hr: '/hr/dashboard',
+        admin: '/admin/dashboard'
+      };
+
+      if (!dashboards[role]) {
+        error = 'Invalid user role.';
+        return;
+      }
+
+      localStorage.setItem('currentUser', JSON.stringify({
+        id: user.id,
+        employeeId: user.employeeId,
+        email: user.email,
+        role
+      }));
+
+      await goto(dashboards[role]);
+
+   } catch (err) {
+  console.error(err);
+  error = 'Unable to connect to the server.';
+}
   }
 </script>
-
 <div class="mx-auto max-w-md rounded-2xl bg-white p-8 shadow-lg dark:bg-slate-800">
   <UserRound size={36} class="mx-auto text-[#C65D32]" />
 

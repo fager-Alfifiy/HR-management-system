@@ -16,12 +16,15 @@
     onSave: (data: Omit<Employee, 'id'>) => void;
     onCancel: () => void;
   } = $props();
-
-  let first_name = $state(employee?.first_name ?? '');
-  let last_name = $state(employee?.last_name ?? '');
-  let email = $state(employee?.email ?? '');
+let first_name = $state('');
+let last_name = $state('');
+let email = $state('');
+$effect(() => {
+  first_name = employee?.first_name ?? '';
+  last_name = employee?.last_name ?? '';
+  email = employee?.email ?? '';
+});
 </script>
-
 <form
   onsubmit={(e) => {
     e.preventDefault();
@@ -41,7 +44,6 @@
       required
       class="rounded-xl dark:bg-slate-700 dark:text-white"
     />
-
     <input
       bind:value={last_name}
       placeholder="Last Name"
@@ -66,7 +68,6 @@
     >
       {saving ? 'Saving...' : 'Save Employee'}
     </button>
-
     <button
       type="button"
       onclick={onCancel}

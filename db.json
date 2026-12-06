@@ -1435,6 +1435,14 @@
       "managerId": "4"
     },
     {
+      "id": "U-HR-DEMO",
+      "employeeId": null,
+      "email": "hr@demo.com",
+      "password": "HRdemo123",
+      "role": "HR",
+      "enabled": true
+    },
+    {
       "first_name": "fager",
       "last_name": "alfaifi",
       "email": "fagooooor916@gmail.com",
@@ -1446,8 +1454,9 @@
       "id": "U1",
       "employeeId": "1",
       "email": "dambrosio0@dmoz.org",
+      "password": "Test123",
       "role": "Manager",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "U2",
@@ -1461,7 +1470,8 @@
       "employeeId": "3",
       "email": "bvernay2@opera.com",
       "role": "Manager",
-      "enabled": true
+      "enabled": true,
+      "password": "Manager123"
     },
     {
       "id": "U4",
@@ -1517,7 +1527,8 @@
       "employeeId": "11",
       "email": "ccaigera@desdev.cn",
       "role": "Employee",
-      "enabled": true
+      "enabled": true,
+      "password": "Employee123"
     },
     {
       "id": "U12",
@@ -2147,6 +2158,14 @@
       "employeeId": null,
       "email": "admin@example.test",
       "role": "Admin",
+      "enabled": true
+    },
+    {
+      "id": "o5aKUqi4zOY",
+      "employeeId": null,
+      "email": "hr@demo.com",
+      "password": "HRdemo123",
+      "role": "HR",
       "enabled": true
     }
   ],
@@ -3149,8 +3168,8 @@
       "year": 2026,
       "leaveType": "Annual",
       "entitlementDays": 21,
-      "usedDays": 0,
-      "remainingDays": 21
+      "usedDays": 1,
+      "remainingDays": 20
     },
     {
       "id": "LB0012",
@@ -4603,6 +4622,43 @@
       "status": "Pending",
       "reviewedBy": null,
       "reason": "Planned leave"
+    },
+    {
+      "employeeId": "11",
+      "leaveType": "Annual",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-03",
+      "reason": "Testing",
+      "days": 3,
+      "status": "Rejected",
+      "reviewedBy": "3",
+      "id": "G0V2DS9qhSc",
+      "finalReviewedBy": "o5aKUqi4zOY",
+      "finalReviewedAt": "2026-12-05T14:54:13.170Z"
+    },
+    {
+      "employeeId": "11",
+      "leaveType": "Annual",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-01",
+      "reason": "test",
+      "days": 1,
+      "status": "Rejected",
+      "reviewedBy": "3",
+      "id": "xXsqFKBXPOo"
+    },
+    {
+      "employeeId": "11",
+      "leaveType": "Annual",
+      "startDate": "2026-12-03",
+      "endDate": "2026-12-03",
+      "reason": "test",
+      "days": 1,
+      "status": "Approved",
+      "reviewedBy": "3",
+      "id": "dpAknRwFIZE",
+      "finalReviewedBy": "o5aKUqi4zOY",
+      "finalReviewedAt": "2026-12-05T14:53:59.612Z"
     }
   ],
   "attendance": [
